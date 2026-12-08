@@ -17,35 +17,6 @@ def str_zu_bytes(eingabe: str):
         ausgabe.append(repraesentation)
     return ausgabe
 
-def argumente_einlesen():
-    """
-    Liest die Argumente aus der Kommandozeile ein und gibt sie zurück.
-    """
-    # list die Argumente aus der Kommandozeile ein
-    parser = argparse.ArgumentParser(
-        prog="python lzw.py",
-        description="Komprimiert oder dekomprimiert Text und Dateien.",
-        epilog="Beispiel: python lzw.py -t 'Hallo Welt' -s komprimiert.lzw"
-    )
-    # Man kann entweder Text oder eine Datei angeben
-    quelle = parser.add_mutually_exclusive_group(required=True)
-    quelle.add_argument(
-        "-t", "--text", help="Text, der (de-)komprimiert werden soll")
-    quelle.add_argument(
-        "-d", "--datei", type=pathlib.Path, help="Datei, die (de-)komprimiert werden soll")
-    parser.add_argument(
-        "-u", "--umkehren", action="store_true", help="Dekomprimieren der Datei")
-    parser.add_argument(
-        "-s", "--speichern", metavar="DATEI", help="Dateiname der (de-)komprimierten Datei")
-    parser.add_argument(
-        "-v", "--verbosity", type=int, choices=[0, 1, 2], help="0: Nur notwendige Ausgaben, 1: Abschlussausgabe, 2: Abschlussausgabe + Komprimierungsrate", default=1)
-    argumente = parser.parse_args()
-
-    if argumente.umkehren and argumente.text:
-        parser.error("--umkehren funktioniert nur mit --datei")
-    
-    return argumente
-
 # --- LZW-Algorithmus ---
 
 def komprimieren(eingabe: str):
@@ -132,54 +103,3 @@ def dekomprimieren(eingabe: bytearray):
         ausgabe += zeichenkette
         letzte_zeichenkette = zeichenkette
     return ausgabe
-
-def main():
-    argumente = argumente_einlesen()
-    ausgabe: str | bytearray = ""
-
-    if argumente.umkehren:
-        if argumente.datei:
-            with open(argumente.datei, "rb") as f:
-                eingabe_daten = bytearray(f.read())
-        elif argumente.text:
-            eingabe_daten = str_zu_bytes(argumente.text)
-        else: 
-            # wird ausgeführt, wenn der text leer ist.
-            raise ValueError("Es muss ein Text angegeben werden.")
-
-        ausgabe = dekomprimieren(eingabe_daten)
-        if argumente.verbosity >= 1:
-            print("Dekomprimierung abgeschlossen.")
-    else: # komprimieren
-        if argumente.datei:
-            with open(argumente.datei, "r") as f:
-                eingabe_daten = f.read()
-            if argumente.verbosity >= 1:
-                print(f"Datei '{argumente.datei}' eingelesen.")
-        elif argumente.text:
-            eingabe_daten = argumente.text
-        else: 
-            # wird ausgeführt, wenn der text leer ist.
-            raise ValueError("Es muss ein Text angegeben werden.")
-        
-        ausgabe = komprimieren(eingabe_daten)
-        if argumente.verbosity >= 1:
-            print("Komprimierung abgeschlossen.")
-    
-    if argumente.speichern:
-        with open(argumente.speichern, "w" if argumente.umkehren else "wb") as f:
-            f.write(ausgabe)
-            if argumente.verbosity >= 1:
-                print(f"Ausgabe in Datei '{argumente.speichern}' gespeichert.")
-    else:
-        print(ausgabe)
-
-    # Kompressionsrate und Ersparnis nur ausgeben, 
-    # wenn die Verbosity auf 2 gesetzt ist und nicht dekomprimiert wird
-    if argumente.verbosity == 2 and not argumente.umkehren:
-        komprimierungsrate = int(len(ausgabe) / len(eingabe_daten) * 100)
-        ersparnis = 100 - komprimierungsrate
-        print(f"Ersparnis: {ersparnis}%")
-
-if __name__ == "__main__":
-    main()

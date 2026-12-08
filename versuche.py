@@ -3,7 +3,7 @@ import string
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from main import komprimieren, dekomprimieren
+from huffman import komprimieren, dekomprimieren
 
 
 DEUTSCHER_TEXT = """Am frühen Samstagmorgen liegt noch Nebel über dem kleinen See. Auf dem Wasser zeichnet ein Entenpaar zwei schmale Linien. Der Wind ist so schwach, dass die Äste der alten Weide kaum zittern. Erst als jemand das Tor zur Uferwiese öffnet, fliegt ein Schwarm Spatzen aus dem Gebüsch. Hinter den Bäumen wird der Himmel allmählich heller, und am anderen Ufer schaltet ein Fischer seine Lampe aus.
