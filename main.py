@@ -23,7 +23,6 @@ def _haeufigkeiten(text):
 
 
 def baum_bauen(anzahl):
-    # Die laufende Nummer entscheidet bei gleicher Häufigkeit.
     nummer = count()
     heap = []
     for zeichen, gewicht in sorted(anzahl.items()):
@@ -96,7 +95,6 @@ def komprimieren(text):
     baum = baum_bauen(_haeufigkeiten(text))
     codes = codetabelle(baum)
     bits = "".join(codes[zeichen] for zeichen in text)
-    # Nur die letzte Gruppe wird bei Bedarf rechts mit Nullen gefüllt.
     nutzdaten = bytes(int(bits[i:i + 8].ljust(8, "0"), 2)
                      for i in range(0, len(bits), 8))
     baum_bytes = json.dumps(_baumdaten(baum), ensure_ascii=False,
@@ -137,7 +135,6 @@ def main():
         parser.error("Quelle und Ausgabedatei müssen verschieden sein.")
 
     try:
-        # Eingabe
         if args.umkehren:
             text = dekomprimieren(args.datei.read_bytes())
             if args.speichern:
@@ -152,10 +149,8 @@ def main():
         else:
             text = input("Text eingeben: ")
 
-        # Verarbeitung
         daten = komprimieren(text)
 
-        # Ausgabe
         if args.speichern:
             args.speichern.write_bytes(daten)
             print(f"Gespeichert: {args.speichern} ({len(daten)} Byte)")
