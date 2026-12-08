@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 from huffman import komprimieren, dekomprimieren
 
 
-DEUTSCHER_TEXT = """Am frühen Samstagmorgen liegt noch Nebel über dem kleinen See. Auf dem Wasser zeichnet ein Entenpaar zwei schmale Linien. Der Wind ist so schwach, dass die Äste der alten Weide kaum zittern. Erst als jemand das Tor zur Uferwiese öffnet, fliegt ein Schwarm Spatzen aus dem Gebüsch. Hinter den Bäumen wird der Himmel allmählich heller, und am anderen Ufer schaltet ein Fischer seine Lampe aus.
+
+BEISPIEL_TEXT = """Am frühen Samstagmorgen liegt noch Nebel über dem kleinen See. Auf dem Wasser zeichnet ein Entenpaar zwei schmale Linien. Der Wind ist so schwach, dass die Äste der alten Weide kaum zittern. Erst als jemand das Tor zur Uferwiese öffnet, fliegt ein Schwarm Spatzen aus dem Gebüsch. Hinter den Bäumen wird der Himmel allmählich heller, und am anderen Ufer schaltet ein Fischer seine Lampe aus.
 
 Vom See führt ein schmaler Weg ins Dorf. An der ersten Kreuzung duftet es nach frischem Brot, obwohl der Bäcker den Laden noch nicht geöffnet hat. Eine Frau stellt leere Kisten vor die Tür und begrüßt den Nachbarn, der mit seinem Fahrrad vorbeikommt. Sie besprechen das Fest am Nachmittag: Auf dem Platz sollen lange Tische stehen, und für den Fall, dass es regnet, bleibt die Turnhalle geöffnet.
 
@@ -24,7 +25,7 @@ def testdaten():
     return {
         "Gleichmäßig": alphabet * 128,
         "Stark ungleich": "a" * 3840 + alphabet * 8,
-        "Deutscher Text": DEUTSCHER_TEXT,
+        "Deutscher Text": BEISPIEL_TEXT,
         "Zufall (Seed 42)": "".join(zufall.choices(alphabet, k=4096)),
     }
 
