@@ -1,0 +1,1 @@
+#todo vergleich zwischen normal huffman und lzw
