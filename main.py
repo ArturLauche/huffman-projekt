@@ -40,9 +40,9 @@ if argumente.algorithmus == "huffman":
                 argumente.speichern.write_bytes(daten)
                 print(f"Gespeichert: {argumente.speichern} ({len(daten)} Byte)")
             else:
-                baum = huffman.baum_bauen(huffman._haeufigkeiten(text))
+                baum = huffman.baum_bauen(huffman._haeufigkeiten(text))  # type: ignore
                 codes = huffman.codetabelle(baum)
-                print("Häufigkeiten:", huffman._haeufigkeiten(text))
+                print("Häufigkeiten:", huffman._haeufigkeiten(text)) # type: ignore
                 print("Codewörter:", codes)
                 print("Kodiert:", "".join(codes[zeichen] for zeichen in text))
                 print("Dekodiert:", huffman.dekomprimieren(daten))
