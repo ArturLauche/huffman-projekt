@@ -1,3 +1,5 @@
+"""Kommandozeilenprogramm für Huffman- und LZW-Kompression."""
+
 import huffman, lzw
 import argparse
 import pathlib
@@ -14,6 +16,8 @@ parser.add_argument("-s", "--speichern", metavar="DATEI",type=pathlib.Path, help
 parser.add_argument("-a", "--algorithmus", choices=["huffman", "lzw"], default="huffman", help="Komprimierungsalgorithmus")
 parser.add_argument("-v", "--verbosity", type = int, choices=[0, 1, 2], default=1, help="Ausführlichkeit der Ausgabe")
 argumente = parser.parse_args()
+
+# Gemeinsame Argumentfehler abfangen, bevor die jeweilige Pipeline startet.
 if argumente.umkehren and argumente.datei is None:
     parser.error("--umkehren benötigt --datei")
 if argumente.datei and argumente.speichern and argumente.datei.resolve() == argumente.speichern.resolve():
@@ -21,21 +25,22 @@ if argumente.datei and argumente.speichern and argumente.datei.resolve() == argu
 
 if argumente.algorithmus == "huffman":
     try:
-            if argumente.umkehren:
-                text = huffman.dekomprimieren(argumente.datei.read_bytes())
-                if argumente.speichern:
-                    argumente.speichern.write_bytes(text.encode("utf-8"))
-                else:
-                    print(text, end="")
+        if argumente.umkehren:
+            text = huffman.dekomprimieren(argumente.datei.read_bytes())
+            if argumente.speichern:
+                argumente.speichern.write_bytes(text.encode("utf-8"))
+            else:
+                print(text, end="")
+        else:
             if argumente.datei:
                 text = argumente.datei.read_bytes().decode("utf-8")
             elif argumente.text is not None:
                 text = argumente.text
             else:
                 text = input("Text eingeben: ")
-    
+
             daten = huffman.komprimieren(text)
-    
+
             if argumente.speichern:
                 argumente.speichern.write_bytes(daten)
                 print(f"Gespeichert: {argumente.speichern} ({len(daten)} Byte)")

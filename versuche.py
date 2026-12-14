@@ -1,3 +1,5 @@
+"""Vergleicht Huffman-Dateigrößen anhand reproduzierbarer Beispieldatensätze."""
+
 import random
 import string
 from pathlib import Path
@@ -20,6 +22,7 @@ Als es dunkel wird, hängen bunte Lichter über dem Platz. Die Musik aus der Sch
 
 
 def testdaten():
+    """Liefert Texte mit gleichmäßiger, ungleicher, natürlicher und zufälliger Verteilung."""
     alphabet = string.ascii_lowercase + "012345"
     zufall = random.Random(42)
     return {
@@ -31,6 +34,7 @@ def testdaten():
 
 
 def vergleichen():
+    """Komprimiert und dekomprimiert die Beispieldaten und zeigt Größenkennzahlen."""
     print(f"{'Datensatz':<20} {'Original':>8} {'Baum+Kopf':>10} "
           f"{'Nutzdaten':>9} {'Datei':>8} {'Rate':>8} {'Ersparnis':>10}")
     with TemporaryDirectory() as ordner:

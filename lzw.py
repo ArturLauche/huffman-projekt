@@ -1,4 +1,4 @@
-# --- importierte Module ---
+"""LZW-Kompression für Zeichenwerte von 0 bis 255."""
 
 import argparse
 import pathlib
@@ -7,7 +7,10 @@ import pathlib
 
 def str_zu_bytes(eingabe: str):
     """
-    Wandelt einen String in ein Bytearray um, wobei jedes Zeichen in seine ASCII-Darstellung konvertiert wird.
+    Wandelt Zeichenwerte bis 255 direkt in Bytes um.
+
+    Raises:
+        ValueError: Wenn ein Zeichen außerhalb des Ein-Byte-Bereichs liegt.
     """
     ausgabe = bytearray()
     for zeichen in eingabe:
@@ -21,7 +24,10 @@ def str_zu_bytes(eingabe: str):
 
 def komprimieren(eingabe: str):
     """
-    Komprimiert einen String mit dem LZW-Algorithmus.
+    Komprimiert einen String mit LZW in Zweibyte-Codes (Big-Endian).
+
+    Raises:
+        ValueError: Wenn ein Zeichenwert größer als 255 ist.
     """
     # Muster mit allen Ascii-Zeichen + Mehr Zeichen, die wir so noch bekommen
     muster: dict[str,int] = {}
@@ -65,9 +71,12 @@ def komprimieren(eingabe: str):
     # Die komprimierten Daten zurückgeben
     return ausgabe
 
-def dekomprimieren(eingabe: bytearray):
+def dekomprimieren(eingabe: bytearray | bytes):
     """
-    Dekomprimiert Daten, die mit dem LZW-Algorithmus komprimiert wurden.
+    Dekomprimiert LZW-Codes aus Bytes oder einem Bytearray.
+
+    Raises:
+        ValueError: Wenn ein Code nicht aus dem Wörterbuch herleitbar ist.
     """
     # Muster mit allen Ascii-Zeichen
     muster: dict[int,str] = {}
@@ -77,14 +86,15 @@ def dekomprimieren(eingabe: bytearray):
     muster_index = 256
     ausgabe = ""
     letzte_zeichenkette = ""
-    while True:
-        # kodierte Zeichenkette aus der Eingabe lesen oder 
+    while len(eingabe) >= 2:
+        # kodierte Zeichenkette aus der Eingabe lesen oder
         # abbrechen, wenn das Ende der Eingabedaten erreicht ist
         if len(eingabe) < 2:
             break
-        bytes_index = eingabe.take_bytes(2) 
-        
-        zeichenketten_index = int.from_bytes(bytes_index)
+        bytes_index = eingabe[:2]
+        eingabe = eingabe[2:]
+
+        zeichenketten_index = int.from_bytes(bytes_index, "big")
         # Zeichenkette aus der Mustertabelle abrufen
         if zeichenketten_index in muster:
             zeichenkette = muster[zeichenketten_index]
