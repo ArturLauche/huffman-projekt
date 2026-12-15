@@ -1,31 +1,36 @@
 """Vergleicht die Bytegrößen von Huffman, LZW und einer Ein-Byte-Kodierung."""
 
 import argparse
-import random
-import string
 from pathlib import Path
-
+import string
 import huffman
 import lzw
+import random
 
+BEISPIEL_TEXT = """Am frühen Samstagmorgen liegt noch Nebel über dem kleinen See. Auf dem Wasser zeichnet ein Entenpaar zwei schmale Linien. Der Wind ist so schwach, dass die Äste der alten Weide kaum zittern. Erst als jemand das Tor zur Uferwiese öffnet, fliegt ein Schwarm Spatzen aus dem Gebüsch. Hinter den Bäumen wird der Himmel allmählich heller, und am anderen Ufer schaltet ein Fischer seine Lampe aus.
 
-BEISPIEL_TEXT = """Am fruehen Samstagmorgen liegt noch Nebel über dem kleinen See.
-Auf dem Wasser zeichnet ein Entenpaar zwei schmale Linien.
-Der Wind ist so schwach, dass die Äste der alten Weide kaum zittern.
+Vom See führt ein schmaler Weg ins Dorf. An der ersten Kreuzung duftet es nach frischem Brot, obwohl der Bäcker den Laden noch nicht geöffnet hat. Eine Frau stellt leere Kisten vor die Tür und begrüßt den Nachbarn, der mit seinem Fahrrad vorbeikommt. Sie besprechen das Fest am Nachmittag: Auf dem Platz sollen lange Tische stehen, und für den Fall, dass es regnet, bleibt die Turnhalle geöffnet.
+
+In der Schule probt eine kleine Gruppe für ihren Auftritt. Zwei Schüler stimmen ihre Gitarren, während die anderen die Stühle zurechtrücken. Nicht jede Stelle gelingt beim ersten Versuch. An einer schwierigen Stelle spielen alle langsamer, bis sie sich auf denselben Rhythmus einigen. Als das Stück schließlich zusammenpasst, lachen sie und beginnen von vorn, diesmal ohne Unterbrechung.
+
+Gegen Mittag weicht der Nebel. Die ersten Gäste bleiben an den Ständen stehen, schauen sich Bücher an oder kaufen ein Stück Kuchen. Kinder suchen nach einem freien Platz zum Spielen. Auf einer Bank sitzen drei ältere Männer, die sich an frühere Feste erinnern. Einer erzählt, dass die Brücke früher jeden Winter gesperrt war, weil Eis und Hochwasser das Holz beschädigten. Heute ist sie neu, aber der schmale Fußweg sieht fast noch genauso aus wie damals.
+
+Als es dunkel wird, hängen bunte Lichter über dem Platz. Die Musik aus der Schule ist verstummt, doch die meisten Besucher bleiben noch eine Weile. Sie sprechen über Kleinigkeiten, tauschen Telefonnummern aus und helfen beim Aufräumen. Auf dem Rückweg ist der See nur noch als dunkle Fläche zwischen den Bäumen zu erkennen. Jetzt ist Wind aufgekommen, und das Wasser schlägt leise gegen die Steine am Ufer.
 """
 
-
-def testdaten() -> dict[str, str]:
-    """Erstellt reproduzierbare Texte für verschiedene Zeichenverteilungen."""
+def testdaten():
+    """Liefert Texte mit gleichmäßiger, ungleicher, natürlicher und zufälliger Verteilung."""
     alphabet = string.ascii_lowercase + "012345"
     zufall = random.Random(42)
+    with open("Faust_I_.txt", "r", encoding="latin-1") as f:
+        datei = f.read()
     return {
         "Gleichmäßig": alphabet * 128,
         "Stark ungleich": "a" * 3840 + alphabet * 8,
         "Deutscher Text": BEISPIEL_TEXT,
         "Zufall (Seed 42)": "".join(zufall.choices(alphabet, k=4096)),
+        "Faust_I_.txt": datei,
     }
-
 
 def vergleichen(daten: dict[str, str] | None = None) -> None:
     """Gibt Dateigrößen aus und prüft den verlustfreien Rundlauf beider Verfahren."""
@@ -59,7 +64,7 @@ def vergleichen(daten: dict[str, str] | None = None) -> None:
 
 
 def main() -> None:
-    """Liest Text, Datei oder standardmäßig Faust I und startet den Vergleich."""
+    """Liest Text, Datei oder standardmäßig die Beispieldatensätze."""
     parser = argparse.ArgumentParser(
         description="Vergleicht die Huffman- und LZW-Kompression.",
     )
@@ -78,9 +83,7 @@ def main() -> None:
     elif argumente.text is not None:
         vergleichen({"Text": argumente.text})
     else:
-        faust_datei = Path(__file__).with_name("Faust_I_.txt")
-        text = faust_datei.read_text(encoding="latin-1")
-        vergleichen({"Faust I": text})
+        vergleichen(testdaten())
 
 
 if __name__ == "__main__":

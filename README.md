@@ -52,8 +52,9 @@ zurückgewiesen. Komprimierte LZW-Codes belegen jeweils zwei Bytes.
 ## Vergleich der Kompressionsgrößen
 
 `vgl.py` vergleicht standardmäßig die Ein-Byte-Ausgangsgröße, Huffman und LZW
-anhand der Datei `Faust_I_.txt`. Außerdem überprüft das Skript für beide
-Verfahren, dass die dekomprimierten Daten dem Ausgangstext entsprechen.
+anhand der vier reproduzierbaren Beispieldatensätze aus `versuche.py`.
+Außerdem überprüft das Skript für beide Verfahren, dass die dekomprimierten
+Daten dem Ausgangstext entsprechen.
 
 ```powershell
 python vgl.py
@@ -61,12 +62,12 @@ python vgl.py --text "Beispieltext"
 python vgl.py --datei eigener_text.txt
 ```
 
-Die Faust-Datei liegt in Latin-1 vor. Die Vergleichsspalte `ASCII` steht für
-die Größe bei einem Byte pro Zeichen; für diese Datei entspricht das der
-Latin-1-Kodierung. Sie ist daher nicht mit der Größe des UTF-8-Originals
-gleichzusetzen. Die Huffman- und LZW-Spalten geben jeweils die tatsächliche
-Größe der komprimierten Bytes an, einschließlich des Huffman-Headers und
--Baums.
+Die Vergleichsspalte `ASCII` steht für die Größe bei einem Byte pro Zeichen.
+Bei einer mit `--datei` eingebundenen Datei ist die tatsächliche Kodierung zu
+beachten: Die Faust-Datei liegt in Latin-1 vor und kann daher nicht direkt mit
+der Größe des UTF-8-Originals verglichen werden. Die Huffman- und LZW-Spalten
+geben jeweils die tatsächliche Größe der komprimierten Bytes an,
+einschließlich des Huffman-Headers und -Baums.
 
 `versuche.py` enthält einen zusätzlichen Vergleich für Huffman mit vier
 festgelegten Beispieldatensätzen. Die komprimierten Dateien werden nur in

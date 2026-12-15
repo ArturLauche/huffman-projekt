@@ -13,7 +13,7 @@ def str_zu_bytes(eingabe: str):
     for zeichen in eingabe:
         repraesentation = ord(zeichen)
         if repraesentation > 255:
-            raise ValueError(f"Zeichen '{zeichen}' ist kein ASCII-Zeichen.")
+            raise ValueError(f"Zeichen '{zeichen}' ist kein gültiges Zeichen.")
         ausgabe.append(repraesentation)
     return ausgabe
 
@@ -33,7 +33,7 @@ def komprimieren(eingabe: str):
     # Prüfen, ob der Text nur aus ASCII-Zeichen besteht
     for zeichen in eingabe:
         if ord(zeichen) > 255:
-            raise ValueError(f"Zeichen '{zeichen}' ist kein ASCII-Zeichen.")
+            raise ValueError(f"Zeichen '{zeichen}' ist kein gültiges Zeichen.")
     # bytearray für die komprimierten Daten
     ausgabe = bytearray()
     # LZW-Kodierung
@@ -83,15 +83,19 @@ def dekomprimieren(eingabe: bytearray | bytes):
     muster_index = 256
     ausgabe = ""
     letzte_zeichenkette = ""
+    if len(eingabe) % 2 != 0:
+        raise ValueError("Ungültige Eingabedaten.")
+
     while len(eingabe) >= 2:
         # kodierte Zeichenkette aus der Eingabe lesen oder
         # abbrechen, wenn das Ende der Eingabedaten erreicht ist
-        if len(eingabe) < 2:
+        if len(eingabe) == 0:
             break
+        
         bytes_index = eingabe[:2]
         eingabe = eingabe[2:]
 
-        zeichenketten_index = int.from_bytes(bytes_index, "big")
+        zeichenketten_index = int.from_bytes(bytes_index)
         # Zeichenkette aus der Mustertabelle abrufen
         if zeichenketten_index in muster:
             zeichenkette = muster[zeichenketten_index]
