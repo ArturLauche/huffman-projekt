@@ -1,9 +1,15 @@
+"""Huffman-Kompression mit HUF1-Dateiformat."""
+
+from __future__ import annotations
+
 import heapq
 import json
 from itertools import count
 
 
 class Knoten:
+    """Ein Blatt enthält ein Zeichen; innere Knoten verbinden Teilbäume."""
+
     def __init__(self, zeichen: str | None=None, links: Knoten | None=None, rechts: Knoten | None=None):
         self.zeichen = zeichen
         self.links = links
@@ -11,6 +17,7 @@ class Knoten:
 
 
 def _haeufigkeiten(text: str):
+    """Zählt, wie oft jedes Zeichen im Eingabetext vorkommt."""
     anzahl: dict[str, int] = {}
     for zeichen in text:
         if zeichen in anzahl:
@@ -21,6 +28,7 @@ def _haeufigkeiten(text: str):
 
 
 def baum_bauen(anzahl: dict[str, int]):
+    """Erstellt einen Huffman-Baum aus einer Zeichenhäufigkeitstabelle."""
     nummer = count()
     heap: list[tuple[int, int, Knoten]] = []
     for zeichen, gewicht in sorted(anzahl.items()):
@@ -34,6 +42,7 @@ def baum_bauen(anzahl: dict[str, int]):
 
 
 def codetabelle(baum: Knoten | None):
+    """Erzeugt für jedes Blatt den Bitpfad vom Baumstamm aus."""
     codes: dict[str, str] = {}
 
     def besuchen(knoten: Knoten, pfad: str):
@@ -49,6 +58,7 @@ def codetabelle(baum: Knoten | None):
 
 
 def _baumdaten(knoten: Knoten | None): # type: ignore
+    """Wandelt einen Baum rekursiv in JSON-serialisierbare Daten um."""
     if knoten is None:
         return None
     if knoten.zeichen is not None:
@@ -56,18 +66,22 @@ def _baumdaten(knoten: Knoten | None): # type: ignore
     return [_baumdaten(knoten.links), _baumdaten(knoten.rechts)]  # type: ignore
 
 
-def _baum_laden(daten: str, gesehen: set[str]):
-    if len(daten) == 1 and daten not in gesehen: # isinstance(daten, str) and 
+def _baum_laden(daten: object, gesehen: set[str]):
+    """Erstellt einen Huffman-Baum aus validierten JSON-Baumdaten."""
+    if isinstance(daten, str):
+        if len(daten) != 1 or daten in gesehen:
+            raise ValueError("Ungültiger Huffman-Baum.")
         gesehen.add(daten)
         return Knoten(daten)
-    # if isinstance(daten, list) and len(daten) == 2:
-    #     links = _baum_laden(daten[0], gesehen)
-    #     rechts = _baum_laden(daten[1], gesehen)
-    #     return Knoten(links=links, rechts=rechts)
+    if isinstance(daten, list) and len(daten) == 2:
+        links = _baum_laden(daten[0], gesehen)
+        rechts = _baum_laden(daten[1], gesehen)
+        return Knoten(links=links, rechts=rechts)
     raise ValueError("Ungültiger Huffman-Baum.")
 
 
 def _dekodieren(bits: str, baum: Knoten | None):
+    """Dekodiert gültige Bits anhand des Huffman-Baums."""
     if baum is None:
         if bits:
             raise ValueError("Bits ohne Huffman-Baum.")
@@ -90,6 +104,7 @@ def _dekodieren(bits: str, baum: Knoten | None):
 
 
 def komprimieren(text: str):
+    """Komprimiert Unicode-Text und gibt ein vollständiges HUF1-Archiv zurück."""
     baum = baum_bauen(_haeufigkeiten(text))
     codes = codetabelle(baum)
     bits = "".join(codes[zeichen] for zeichen in text)
@@ -103,14 +118,15 @@ def komprimieren(text: str):
 
 
 def dekomprimieren(daten: bytes):
+    """Prüft und dekomprimiert ein HUF1-Archiv; ungültige Daten lösen ValueError aus."""
     if len(daten) < 12 or daten[:4] != b"HUF1":
         raise ValueError("Keine gültige HUF1-Datei.")
     baum_ende = 12 + int.from_bytes(daten[4:8], "big")
     bitanzahl = int.from_bytes(daten[8:12], "big")
     if baum_ende > len(daten) or len(daten) - baum_ende != (bitanzahl + 7) // 8:
         raise ValueError("Die Dateigröße passt nicht zum Huffman-Header.")
-    baumdaten: str = json.loads(daten[12:baum_ende].decode("utf-8"))
-    baum = None if baumdaten is "" else _baum_laden(baumdaten, set())
+    baumdaten = json.loads(daten[12:baum_ende].decode("utf-8"))
+    baum = None if baumdaten is None else _baum_laden(baumdaten, set())
     if (baum is None) != (bitanzahl == 0):
         raise ValueError("Baum und Bitanzahl passen nicht zusammen.")
     alle_bits = "".join(format(byte, "08b") for byte in daten[baum_ende:])
