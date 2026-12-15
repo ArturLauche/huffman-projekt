@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import heapq
 import json
-from itertools import count
 
 
 class Knoten:
@@ -27,18 +26,24 @@ def _haeufigkeiten(text: str):
     return anzahl
 
 
+class Knoten_gewicht:
+    def __init__(self, knoten: Knoten, gewicht: int):
+        self.knoten = knoten
+        self.gewicht = gewicht
+
+    def __lt__(self, other: Knoten_gewicht) -> bool:
+        return self.gewicht < other.gewicht
+
 def baum_bauen(anzahl: dict[str, int]):
-    """Erstellt einen Huffman-Baum aus einer Zeichenhäufigkeitstabelle."""
-    nummer = count()
-    heap: list[tuple[int, int, Knoten]] = []
+    heap: list[Knoten_gewicht] = []
     for zeichen, gewicht in sorted(anzahl.items()):
-        heapq.heappush(heap, (gewicht, next(nummer), Knoten(zeichen)))
+        heapq.heappush(heap, Knoten_gewicht(Knoten(zeichen), gewicht))
     while len(heap) > 1:
-        gewicht_links, _, links = heapq.heappop(heap)
-        gewicht_rechts, _, rechts = heapq.heappop(heap)
-        parent = Knoten(links=links, rechts=rechts)
-        heapq.heappush(heap, (gewicht_links + gewicht_rechts, next(nummer), parent))
-    return heap[0][2] if heap else None
+        links = heapq.heappop(heap)
+        rechts = heapq.heappop(heap)
+        parent = Knoten(links=links.knoten, rechts=rechts.knoten)
+        heapq.heappush(heap, Knoten_gewicht(parent, links.gewicht + rechts.gewicht))
+    return heap[0].knoten if heap else None
 
 
 def codetabelle(baum: Knoten | None):
@@ -73,10 +78,10 @@ def _baum_laden(daten: object, gesehen: set[str]):
             raise ValueError("Ungültiger Huffman-Baum.")
         gesehen.add(daten)
         return Knoten(daten)
-    if isinstance(daten, list) and len(daten) == 2:
-        links = _baum_laden(daten[0], gesehen)
-        rechts = _baum_laden(daten[1], gesehen)
-        return Knoten(links=links, rechts=rechts)
+    if isinstance(daten, list) and len(daten) == 2: # type: ignore
+        links = _baum_laden(daten[0], gesehen) # type: ignore
+        rechts = _baum_laden(daten[1], gesehen) # type: ignore
+        return Knoten(links=links, rechts=rechts) # type: ignore
     raise ValueError("Ungültiger Huffman-Baum.")
 
 

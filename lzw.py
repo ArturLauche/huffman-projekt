@@ -1,8 +1,5 @@
 """LZW-Kompression für Zeichenwerte von 0 bis 255."""
 
-import argparse
-import pathlib
-
 # --- Hilfsfunktionen ---
 
 def str_zu_bytes(eingabe: str):
