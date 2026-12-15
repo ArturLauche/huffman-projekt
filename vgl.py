@@ -21,14 +21,14 @@ Als es dunkel wird, hängen bunte Lichter über dem Platz. Die Musik aus der Sch
 def testdaten():
     """Liefert Texte mit gleichmäßiger, ungleicher, natürlicher und zufälliger Verteilung."""
     alphabet = string.ascii_lowercase + "012345"
-    zufall = random.Random(42)
+    zufall = random.Random()
     with open("Faust_I_.txt", "r", encoding="latin-1") as f:
         datei = f.read()
     return {
         "Gleichmäßig": alphabet * 128,
         "Stark ungleich": "a" * 3840 + alphabet * 8,
         "Deutscher Text": BEISPIEL_TEXT,
-        "Zufall (Seed 42)": "".join(zufall.choices(alphabet, k=4096)),
+        "Zufall": "".join(zufall.choices(alphabet, k=4096)),
         "Faust_I_.txt": datei,
     }
 
