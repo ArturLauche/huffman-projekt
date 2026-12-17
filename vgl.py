@@ -23,13 +23,16 @@ def testdaten():
     alphabet = string.ascii_lowercase + "012345"
     zufall = random.Random()
     with open("Faust_I_.txt", "r", encoding="latin-1") as f:
-        datei = f.read()
+        faust = f.read()
+    with open("Grundgesetz.txt", "r", encoding="latin-1") as f:
+        grundgesetz = f.read()
     return {
         "Gleichmäßig": alphabet * 128,
         "Stark ungleich": "a" * 3840 + alphabet * 8,
         "Deutscher Text": BEISPIEL_TEXT,
         "Zufall": "".join(zufall.choices(alphabet, k=4096)),
-        "Faust_I_.txt": datei,
+        "Faust_I_.txt": faust,
+        "Grundgesetz.txt": grundgesetz,
     }
 
 def vergleichen(daten: dict[str, str] | None = None) -> None:
