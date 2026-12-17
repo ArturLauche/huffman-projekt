@@ -21,7 +21,7 @@ Als es dunkel wird, hängen bunte Lichter über dem Platz. Die Musik aus der Sch
 def testdaten():
     """Liefert Texte mit gleichmäßiger, ungleicher, natürlicher und zufälliger Verteilung."""
     alphabet = string.ascii_lowercase + "012345"
-    zufall = random.Random()
+    zufall = random.Random(42)
     with open("Faust_I_.txt", "r", encoding="latin-1") as f:
         faust = f.read()
     with open("Grundgesetz.txt", "r", encoding="latin-1") as f:
